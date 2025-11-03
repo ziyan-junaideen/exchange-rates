@@ -3,6 +3,17 @@
 require "bundler/setup"
 require "exchange"
 
+# VCR and WebMock configuration
+require "vcr"
+require "webmock/rspec"
+
+VCR.configure do |c|
+  c.cassette_library_dir = "spec/vcr_cassettes"
+  c.hook_into :webmock
+  c.configure_rspec_metadata!
+  c.default_cassette_options = { record: :once }
+end
+
 RSpec.configure do |config|
   # Enable flags like --only-failures and --next-failure
   config.example_status_persistence_file_path = ".rspec_status"

@@ -11,3 +11,6 @@ Layout/LineLength:
 
 Style/StringLiterals:
   EnforcedStyle: double_quotes
+
+Metrics/MethodLength:
+  Enabled: false
