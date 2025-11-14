@@ -1,8 +1,6 @@
 # Exchange
 
-Welcome to your new gem! In this directory, you'll find the files you need to be able to package up your Ruby library into a gem. Put your Ruby code in the file `lib/exchange`. To experiment with that code, run `bin/console` for an interactive prompt.
-
-TODO: Delete this and the text above, and describe your gem
+Exchange is a Ruby 3.4+ toolkit for scraping and storing exchange rates published by local banks. It ships with scrapers (such as `NDBExchangeRates`) and a lightweight persistence layer powered by [ROM](https://rom-rb.org) and SQLite.
 
 ## Installation
 
@@ -22,7 +20,36 @@ Or install it yourself as:
 
 ## Usage
 
-TODO: Write usage instructions here
+```ruby
+require "exchange"
+
+container = Exchange::Persistence.container
+rates_relation = container.relations[:exchange_rates]
+
+NDBExchangeRates.fetch.each_value do |rate|
+    container.gateways[:default]
+                     .dataset(:exchange_rates)
+                     .insert(
+                         bank_code: "NDB",
+                         currency_code: rate[:code],
+                         buy_rate: rate[:buy],
+                         sell_rate: rate[:sell],
+                         demand_draft_buy_rate: rate[:demand_draft_buy],
+                         demand_draft_sell_rate: rate[:demand_draft_sell],
+                         telegraphic_transfer_buy_rate: rate[:telegraphic_transfer_buy],
+                         telegraphic_transfer_sell_rate: rate[:telegraphic_transfer_sell],
+                         collected_at: Time.now
+                     )
+end
+
+rates_relation.for_bank("NDB").to_a #=> Array of structs ordered by collected_at
+```
+
+### Persistence and storage location
+
+- Databases are stored under `~/.exchange` by default. The application will create the folder and the `exchange.sqlite3` file automatically.
+- Override the location by exporting `EXCHANGE_HOME` before running the CLI or specs.
+- The `exchange_rates` table includes the bank code, currency code, and numeric columns for buy, sell, demand draft, and telegraphic transfer rates, plus timestamps to track when data was collected.
 
 ## Development
 

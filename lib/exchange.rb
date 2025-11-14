@@ -2,6 +2,7 @@
 
 require "exchange/version"
 require "exchange/ndb_exchange_rates"
+require "exchange/persistence"
 
 module Exchange
   class Error < StandardError; end
