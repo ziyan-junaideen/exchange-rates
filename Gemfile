@@ -7,8 +7,6 @@ git_source(:github) { |repo_name| "https://github.com/#{repo_name}" }
 # Specify your gem's dependencies in exchange.gemspec
 gemspec
 
-gem "ferrum"
-
 group :development, :test do
   gem "bundler", "~> 2.5"
   gem "nokogiri"

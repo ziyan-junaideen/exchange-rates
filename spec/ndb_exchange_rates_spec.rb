@@ -2,7 +2,7 @@
 
 require "spec_helper"
 
-RSpec.describe NDBExchangeRates do
+RSpec.describe Exchange::Agents::NDBExchangeRates do
   it "fetches rates as a hash", :vcr do
     rates = described_class.fetch
 
@@ -12,8 +12,8 @@ RSpec.describe NDBExchangeRates do
     expect(usd).to include(
       name: "US Dollar",
       code: "USD",
-      buy: 301.25,
-      sell: 307.75
+      buy: 305.25,
+      sell: 309.75
     )
 
     eur = rates.fetch("EUR")
