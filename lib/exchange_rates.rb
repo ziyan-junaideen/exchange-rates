@@ -5,6 +5,7 @@ require "exchange_rates/agents"
 require "exchange_rates/agents/ndb_exchange_rates"
 require "exchange_rates/agents/boc_exchange_rates"
 require "exchange_rates/agents/combank_exchange_rates"
+require "exchange_rates/agents/ntb_exchange_rates"
 require "exchange_rates/persistence"
 require "exchange_rates/scraper"
 

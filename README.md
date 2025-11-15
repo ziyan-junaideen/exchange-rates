@@ -1,6 +1,6 @@
-# Exchange
+# ExchangeRates
 
-Exchange is a Ruby 3.4+ toolkit for scraping and storing exchange rates published by local banks. It ships with scrapers such as `Exchange::Agents::NDBExchangeRates`, `Exchange::Agents::BOCExchangeRates`, and `Exchange::Agents::ComBankExchangeRates`, plus a lightweight persistence layer powered by [ROM](https://rom-rb.org) and SQLite.
+ExchangeRates is a Ruby 3.4+ toolkit for scraping and storing exchange rates published by local banks. It ships with scrapers such as `ExchangeRates::Agents::NDBExchangeRates`, `ExchangeRates::Agents::BOCExchangeRates`, `ExchangeRates::Agents::ComBankExchangeRates`, and `ExchangeRates::Agents::NTBExchangeRates`, plus a lightweight persistence layer powered by [ROM](https://rom-rb.org) and SQLite.
 
 ## Installation
 
@@ -21,12 +21,12 @@ Or install it yourself as:
 ## Usage
 
 ```ruby
-require "exchange"
+require "exchange_rates"
 
-container = Exchange::Persistence.container
+container = ExchangeRates::Persistence.container
 rates_relation = container.relations[:exchange_rates]
 
-Exchange::Agents::NDBExchangeRates.fetch.each_value do |rate|
+ExchangeRates::Agents::NDBExchangeRates.fetch.each_value do |rate|
     container.gateways[:default]
                      .dataset(:exchange_rates)
                      .insert(
@@ -44,23 +44,24 @@ end
 
 rates_relation.for_bank("NDB").to_a #=> Array of structs ordered by collected_at
 
-boc_rates = Exchange::Agents::BOCExchangeRates.fetch
+boc_rates = ExchangeRates::Agents::BOCExchangeRates.fetch
 boc_rates["USD"]
 # => { name: "USD", code: "USD", buy: 307.12, sell: 312.40, ... }
 
-scraper = Exchange::Scraper.new
+scraper = ExchangeRates::Scraper.new
 scraper.run(save: true)
 ```
 
 ### Agent helpers
 
-All HTTP-based agents extend `Exchange::Agents::Support::HTTP`, which centralizes Net::HTTP configuration, headers, and verbose logging. Parsers that work with HTML should include `Exchange::Agents::Support::DOMUtils` to traverse Ox nodes without reimplementing common helpers such as `find_element` or `text_content`.
+All HTTP-based agents extend `ExchangeRates::Agents::Support::HTTP`, which centralizes Net::HTTP configuration, headers, and verbose logging. Parsers that work with HTML should include `ExchangeRates::Agents::Support::DOMUtils` to traverse Ox nodes without reimplementing common helpers such as `find_element` or `text_content`.
 
 ### Bundled agents
 
-- `Exchange::Agents::NDBExchangeRates` – loads the JSON payload embedded on NDB Bank's site.
-- `Exchange::Agents::BOCExchangeRates` – scrapes `table.light-table` from the Bank of Ceylon page with Ox.
-- `Exchange::Agents::ComBankExchangeRates` – parses Commercial Bank's exchange-rate table, using Ox first and falling back to Nokogiri only when their markup breaks XML parsing. The table's Cheques column is exposed as the `demand_draft_*` fields.
+- `ExchangeRates::Agents::NDBExchangeRates` – loads the JSON payload embedded on NDB Bank's site.
+- `ExchangeRates::Agents::BOCExchangeRates` – scrapes `table.light-table` from the Bank of Ceylon page with Ox.
+- `ExchangeRates::Agents::ComBankExchangeRates` – parses Commercial Bank's exchange-rate table, using Ox first and falling back to Nokogiri only when their markup breaks XML parsing. The table's Cheques column is exposed as the `demand_draft_*` fields.
+- `ExchangeRates::Agents::NTBExchangeRates` – collects Nations Trust Bank (NTB) rates, repairing their malformed table markup and exposing the `:import_bill_rate` column alongside standard demand draft and telegraphic transfer rates.
 
 ```
 
@@ -75,7 +76,7 @@ bundle exec exe/exchange scrape --progress
 ```
 
 - `--progress` draws a live status line for each bank (✅ success, ❌ error).
-- `--save` persists all successful rates into the SQLite database under `~/.exchange`.
+- `--save` persists all successful rates into the SQLite database under `~/.exchange_rates`.
 - Without `--save`, the command operates in preview mode and simply renders the Terminal Table summary output.
 
 The summary table includes `Bank`, `Currency`, `Buy`, `Sell`, and `Last Updated` columns. Rows are generated from each agent’s parsed rates, so adding new agents automatically expands the CLI output without further wiring.
@@ -83,8 +84,8 @@ The summary table includes `Bank`, `Currency`, `Buy`, `Sell`, and `Last Updated`
 
 ### Persistence and storage location
 
-- Databases are stored under `~/.exchange` by default. The application will create the folder and the `exchange.sqlite3` file automatically.
-- Override the location by exporting `EXCHANGE_HOME` before running the CLI or specs.
+- Databases are stored under `~/.exchange_rates` by default. The application will create the folder and the `exchange_rates.sqlite3` file automatically.
+- Override the location by exporting `EXCHANGE_RATES_HOME` (or the legacy `EXCHANGE_HOME`) before running the CLI or specs.
 - The `exchange_rates` table includes the bank code, currency code, and numeric columns for buy, sell, demand draft, and telegraphic transfer rates, plus timestamps to track when data was collected.
 
 ## Development

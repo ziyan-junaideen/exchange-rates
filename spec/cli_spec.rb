@@ -30,9 +30,10 @@ RSpec.describe ExchangeRates::CLI do
     end
 
     it "enables progress rendering when the flag is passed" do
-  renderer = instance_double(ExchangeRates::CLI::ProgressRenderer, announce_banner: nil, finish: nil)
+      renderer = instance_double(ExchangeRates::CLI::ProgressRenderer, announce_banner: nil,
+                                                                       finish: nil)
       allow(renderer).to receive(:call)
-  allow(ExchangeRates::CLI::ProgressRenderer).to receive(:new).and_return(renderer)
+      allow(ExchangeRates::CLI::ProgressRenderer).to receive(:new).and_return(renderer)
 
       described_class.start(%w[scrape --progress])
 
