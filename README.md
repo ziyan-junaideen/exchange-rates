@@ -1,6 +1,6 @@
 # Exchange
 
-Exchange is a Ruby 3.4+ toolkit for scraping and storing exchange rates published by local banks. It ships with scrapers (such as `Exchange::Agents::NDBExchangeRates`) and a lightweight persistence layer powered by [ROM](https://rom-rb.org) and SQLite.
+Exchange is a Ruby 3.4+ toolkit for scraping and storing exchange rates published by local banks. It ships with scrapers such as `Exchange::Agents::NDBExchangeRates` and `Exchange::Agents::BOCExchangeRates`, plus a lightweight persistence layer powered by [ROM](https://rom-rb.org) and SQLite.
 
 ## Installation
 
@@ -43,6 +43,10 @@ Exchange::Agents::NDBExchangeRates.fetch.each_value do |rate|
 end
 
 rates_relation.for_bank("NDB").to_a #=> Array of structs ordered by collected_at
+
+boc_rates = Exchange::Agents::BOCExchangeRates.fetch
+boc_rates["USD"]
+# => { name: "USD", code: "USD", buy: 307.12, sell: 312.40, ... }
 ```
 
 ### Persistence and storage location
