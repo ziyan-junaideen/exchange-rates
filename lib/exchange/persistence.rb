@@ -7,6 +7,8 @@ require "rom"
 require "rom/sql"
 require "sequel"
 
+require "exchange/relations/daily_rate"
+
 module Exchange
   # Provides access to the application's ROM container and database location.
   module Persistence
@@ -51,7 +53,7 @@ module Exchange
       ensure_filesystem!
 
       config = ROM::Configuration.new(:sql, database_uri)
-      config.register_relation(Rates)
+      config.register_relation(Relations::DailyRate)
 
       run_migrations(config.gateways[:default].connection)
 
@@ -100,45 +102,6 @@ module Exchange
               name: :exchange_rates_unique_idx
         index :bank_code
         index :currency_code
-      end
-    end
-
-    module Types
-      include ROM::SQL::Types
-    end
-
-    # Relation exposing the `exchange_rates` table.
-    class Rates < ROM::Relation[:sql]
-      schema(:exchange_rates, infer: false) do
-        attribute :id, Types::Integer.meta(primary_key: true)
-        attribute :bank_code, Types::String.constrained(filled: true)
-        attribute :currency_code, Types::String.constrained(filled: true)
-        attribute :buy_rate, Types::Decimal.optional
-        attribute :sell_rate, Types::Decimal.optional
-        attribute :demand_draft_buy_rate, Types::Decimal.optional
-        attribute :demand_draft_sell_rate, Types::Decimal.optional
-        attribute :telegraphic_transfer_buy_rate, Types::Decimal.optional
-        attribute :telegraphic_transfer_sell_rate, Types::Decimal.optional
-        attribute :metadata, Types::String.optional
-        attribute :collected_at, Types::Time
-        attribute :created_at, Types::Time
-        attribute :updated_at, Types::Time
-
-        primary_key :id
-      end
-
-      auto_struct true
-
-      dataset do
-        order(Sequel.desc(:collected_at))
-      end
-
-      # Filters the relation by bank code.
-      #
-      # @param code [String]
-      # @return [Rates]
-      def for_bank(code)
-        where(bank_code: code)
       end
     end
   end
