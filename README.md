@@ -47,6 +47,10 @@ rates_relation.for_bank("NDB").to_a #=> Array of structs ordered by collected_at
 boc_rates = Exchange::Agents::BOCExchangeRates.fetch
 boc_rates["USD"]
 # => { name: "USD", code: "USD", buy: 307.12, sell: 312.40, ... }
+
+### Agent helpers
+
+All HTTP-based agents extend `Exchange::Agents::Support::HTTP`, which centralizes Net::HTTP configuration, headers, and verbose logging. Parsers that work with HTML should include `Exchange::Agents::Support::DOMUtils` to traverse Ox nodes without reimplementing common helpers such as `find_element` or `text_content`.
 ```
 
 ### Persistence and storage location

@@ -1,8 +1,10 @@
 # frozen_string_literal: true
 
 require "json"
-require "net/http"
-require "nokogiri"
+require "ox"
+
+require "exchange/agents/support/dom_utils"
+require "exchange/agents/support/http"
 
 module Exchange
   module Agents
@@ -13,8 +15,10 @@ module Exchange
     #   usd = rates["USD"]
     #   puts "USD buy: #{usd[:buy]}"
     class NDBExchangeRates
+      extend Support::HTTP
+
       NDB_URL = "https://www.ndbbank.com/rates/exchange-rates"
-      USER_AGENT = "exchange-rates-scraper/1.0"
+      USER_AGENT = Support::HTTP::USER_AGENT
 
       FetchError = Class.new(StandardError)
 
@@ -24,51 +28,14 @@ module Exchange
       # @return [Hash{String=>Hash{Symbol=>Float,String}}] keyed by ISO currency code.
       # @raise [FetchError] when the data cannot be retrieved or parsed.
       def self.fetch(verbose: false)
-        html = fetch_with_http(verbose:)
-        parse_rates_from_html(html)
-      end
-
-      class << self
-        private
-
-        def fetch_with_http(verbose:)
-          log(verbose, "Fetching NDB rates via HTTP", NDB_URL)
-
-          uri = URI.parse(NDB_URL)
-          response = perform_http_request(uri)
-          unless response.is_a?(Net::HTTPSuccess)
-            raise FetchError, "Unexpected HTTP status: #{response.code}"
-          end
-
-          response.body
-        rescue SocketError, Timeout::Error, Errno::ECONNREFUSED => e
-          raise FetchError, "Failed to fetch NDB rates: #{e.message}"
-        end
-
-        def perform_http_request(uri)
-          Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https") do |http|
-            http.request(build_http_request(uri))
-          end
-        end
-
-        def build_http_request(uri)
-          Net::HTTP::Get.new(uri).tap { |request| request["User-Agent"] = USER_AGENT }
-        end
-
-        def parse_rates_from_html(html)
-          RateTableParser.parse(html)
-        end
-
-        def log(verbose, message, detail = nil)
-          return unless verbose
-
-          suffix = detail ? ": #{detail}" : ""
-          warn("[Exchange::Agents::NDBExchangeRates] #{message}#{suffix}")
-        end
+        html = fetch_html(NDB_URL, verbose:, error_class: FetchError)
+        RateTableParser.parse(html)
       end
 
       # Responsible for turning the rendered page into structured rate information.
       class RateTableParser
+        include Support::DOMUtils
+
         def self.parse(html)
           new(html).parse
         end
@@ -108,14 +75,23 @@ module Exchange
 
         def parsed_data
           @parsed_data ||= begin
-            document = Nokogiri::HTML(html)
-            script = document.at_css("#__NEXT_DATA__")
+            script = find_element(root_element, tag: :script, id: "__NEXT_DATA__")
             raise FetchError, "NDB exchange data not found" unless script
 
-            JSON.parse(script.text)
+            JSON.parse(text_content(script))
           rescue JSON::ParserError => e
             raise FetchError, "Unable to parse NDB JSON payload: #{e.message}"
           end
+        end
+
+        def document
+          @document ||= Ox.load(html, mode: :generic, effort: :tolerant)
+        rescue Ox::ParseError => e
+          raise FetchError, "Unable to parse NDB HTML: #{e.message}"
+        end
+
+        def root_element
+          dom_root(document)
         end
 
         def build_rate_entry(columns)

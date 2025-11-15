@@ -1,7 +1,9 @@
 # frozen_string_literal: true
 
-require "net/http"
 require "ox"
+
+require "exchange/agents/support/dom_utils"
+require "exchange/agents/support/http"
 
 module Exchange
   module Agents
@@ -14,8 +16,10 @@ module Exchange
     #   usd = rates["USD"]
     #   puts "USD telegraphic transfer sell: #{usd[:telegraphic_transfer_sell]}"
     class BOCExchangeRates
+      extend Support::HTTP
+
       BOC_URL = "https://www.boc.lk/rates-tariff"
-      USER_AGENT = "exchange-rates-scraper/1.0"
+      USER_AGENT = Support::HTTP::USER_AGENT
 
       FetchError = Class.new(StandardError)
 
@@ -24,95 +28,13 @@ module Exchange
       # @param verbose [Boolean] whether to emit diagnostic messages.
       # @return [Hash{String=>Hash{Symbol=>Float,nil}}]
       def self.fetch(verbose: false)
-        html = fetch_with_http(verbose:)
+        html = fetch_html(BOC_URL, verbose:, error_class: FetchError)
         RateTableParser.parse(html)
-      end
-
-      class << self
-        private
-
-        def fetch_with_http(verbose:)
-          log(verbose, "Fetching BoC rates via HTTP", BOC_URL)
-
-          uri = URI.parse(BOC_URL)
-          response = perform_http_request(uri)
-          unless response.is_a?(Net::HTTPSuccess)
-            raise FetchError, "Unexpected HTTP status: #{response.code}"
-          end
-
-          response.body
-        rescue SocketError, Timeout::Error, Errno::ECONNREFUSED => e
-          raise FetchError, "Failed to fetch BoC rates: #{e.message}"
-        end
-
-        def perform_http_request(uri)
-          Net::HTTP.start(uri.host, uri.port, use_ssl: uri.scheme == "https") do |http|
-            http.request(build_http_request(uri))
-          end
-        end
-
-        def build_http_request(uri)
-          Net::HTTP::Get.new(uri).tap do |request|
-            request["User-Agent"] = USER_AGENT
-            request["Accept"] = "text/html"
-          end
-        end
-
-        def log(verbose, message, detail = nil)
-          return unless verbose
-
-          suffix = detail ? ": #{detail}" : ""
-          warn("[Exchange::Agents::BOCExchangeRates] #{message}#{suffix}")
-        end
-      end
-
-      # Shared DOM traversal helpers for Ox nodes.
-      module DOMUtils
-        private
-
-        def text_content(node)
-          case node
-          when Ox::Element
-            node.nodes.map { |child| text_content(child) }.join
-          when String
-            node
-          else
-            ""
-          end
-        end
-
-        def element_named?(node, name)
-          node.is_a?(Ox::Element) && node.name.to_s == name.to_s
-        end
-
-        def css_class?(node, class_name)
-          return false unless node.is_a?(Ox::Element)
-
-          classes = node[:class]
-          return false unless classes
-
-          classes.split(/\s+/).include?(class_name)
-        end
-
-        def each_element(node)
-          return enum_for(__method__, node) unless block_given?
-
-          stack = Array(node)
-          until stack.empty?
-            current = stack.pop
-            next unless current.is_a?(Ox::Element)
-
-            yield current
-            current.nodes.reverse_each do |child|
-              stack << child if child.is_a?(Ox::Element)
-            end
-          end
-        end
       end
 
       # Turns the Bank of Ceylon rates table into structured data.
       class RateTableParser
-        include DOMUtils
+        include Support::DOMUtils
 
         def self.parse(html)
           new(html).parse
@@ -140,7 +62,7 @@ module Exchange
         end
 
         def root_element
-          document.respond_to?(:root) ? document.root : document
+          dom_root(document)
         end
 
         def table_rows
@@ -157,9 +79,7 @@ module Exchange
         end
 
         def locate_table
-          each_element(root_element).find do |element|
-            element_named?(element, :table) && css_class?(element, "light-table")
-          end
+          find_element(root_element, tag: :table) { |element| css_class?(element, "light-table") }
         end
 
         def build_entry(row)
