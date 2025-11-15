@@ -48,9 +48,31 @@ boc_rates = Exchange::Agents::BOCExchangeRates.fetch
 boc_rates["USD"]
 # => { name: "USD", code: "USD", buy: 307.12, sell: 312.40, ... }
 
+scraper = Exchange::Scraper.new
+scraper.run(save: true)
+```
+
 ### Agent helpers
 
 All HTTP-based agents extend `Exchange::Agents::Support::HTTP`, which centralizes Net::HTTP configuration, headers, and verbose logging. Parsers that work with HTML should include `Exchange::Agents::Support::DOMUtils` to traverse Ox nodes without reimplementing common helpers such as `find_element` or `text_content`.
+
+```
+
+## Command line interface
+
+Use the bundled Thor CLI to run every registered agent in one go:
+
+```
+
+bundle exec exe/exchange scrape --progress
+
+```
+
+- `--progress` draws a live status line for each bank (✅ success, ❌ error).
+- `--save` persists all successful rates into the SQLite database under `~/.exchange`.
+- Without `--save`, the command operates in preview mode and simply renders the Terminal Table summary output.
+
+The summary table includes `Bank`, `Currency`, `Buy`, `Sell`, and `Last Updated` columns. Rows are generated from each agent’s parsed rates, so adding new agents automatically expands the CLI output without further wiring.
 ```
 
 ### Persistence and storage location

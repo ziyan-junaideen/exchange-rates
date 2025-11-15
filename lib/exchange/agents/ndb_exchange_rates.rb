@@ -19,6 +19,8 @@ module Exchange
 
       NDB_URL = "https://www.ndbbank.com/rates/exchange-rates"
       USER_AGENT = Support::HTTP::USER_AGENT
+      BANK_CODE = "NDB"
+      BANK_NAME = "NDB Bank"
 
       FetchError = Class.new(StandardError)
 
@@ -134,3 +136,5 @@ module Exchange
     end
   end
 end
+
+Exchange::Agents.register(Exchange::Agents::NDBExchangeRates)

@@ -20,6 +20,8 @@ module Exchange
 
       BOC_URL = "https://www.boc.lk/rates-tariff"
       USER_AGENT = Support::HTTP::USER_AGENT
+      BANK_CODE = "BOC"
+      BANK_NAME = "Bank of Ceylon"
 
       FetchError = Class.new(StandardError)
 
@@ -134,3 +136,5 @@ module Exchange
     end
   end
 end
+
+Exchange::Agents.register(Exchange::Agents::BOCExchangeRates)

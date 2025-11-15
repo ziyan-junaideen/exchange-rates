@@ -47,6 +47,8 @@ Gem::Specification.new do |spec|
   spec.add_dependency "rom", "~> 5.3"
   spec.add_dependency "rom-sql", "~> 3.5"
   spec.add_dependency "sqlite3", "~> 2.1"
+  spec.add_dependency "terminal-table", "~> 3.0"
+  spec.add_dependency "thor", "~> 1.3"
 
   # Development dependencies are now in the Gemfile
 end

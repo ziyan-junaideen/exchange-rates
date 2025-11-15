@@ -7,6 +7,8 @@ require "exchange"
 require "vcr"
 require "webmock/rspec"
 
+Dir[File.join(__dir__, "support/**/*.rb")].each { |file| require file }
+
 VCR.configure do |c|
   c.cassette_library_dir = "spec/vcr_cassettes"
   c.hook_into :webmock
