@@ -2,6 +2,7 @@ PATH
   remote: .
   specs:
     exchange (0.1.0)
+      nokogiri (~> 1.16)
       ox (~> 2.14)
       rom (~> 5.3)
       rom-sql (~> 3.5)
@@ -54,6 +55,8 @@ GEM
     language_server-protocol (3.17.0.5)
     lint_roller (1.1.0)
     logger (1.7.0)
+    nokogiri (1.18.10-x86_64-darwin)
+      racc (~> 1.4)
     ox (2.14.23)
       bigdecimal (>= 3.0)
     parallel (1.27.0)

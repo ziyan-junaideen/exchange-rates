@@ -1,6 +1,6 @@
 # Exchange
 
-Exchange is a Ruby 3.4+ toolkit for scraping and storing exchange rates published by local banks. It ships with scrapers such as `Exchange::Agents::NDBExchangeRates` and `Exchange::Agents::BOCExchangeRates`, plus a lightweight persistence layer powered by [ROM](https://rom-rb.org) and SQLite.
+Exchange is a Ruby 3.4+ toolkit for scraping and storing exchange rates published by local banks. It ships with scrapers such as `Exchange::Agents::NDBExchangeRates`, `Exchange::Agents::BOCExchangeRates`, and `Exchange::Agents::ComBankExchangeRates`, plus a lightweight persistence layer powered by [ROM](https://rom-rb.org) and SQLite.
 
 ## Installation
 
@@ -55,6 +55,12 @@ scraper.run(save: true)
 ### Agent helpers
 
 All HTTP-based agents extend `Exchange::Agents::Support::HTTP`, which centralizes Net::HTTP configuration, headers, and verbose logging. Parsers that work with HTML should include `Exchange::Agents::Support::DOMUtils` to traverse Ox nodes without reimplementing common helpers such as `find_element` or `text_content`.
+
+### Bundled agents
+
+- `Exchange::Agents::NDBExchangeRates` – loads the JSON payload embedded on NDB Bank's site.
+- `Exchange::Agents::BOCExchangeRates` – scrapes `table.light-table` from the Bank of Ceylon page with Ox.
+- `Exchange::Agents::ComBankExchangeRates` – parses Commercial Bank's exchange-rate table, using Ox first and falling back to Nokogiri only when their markup breaks XML parsing. The table's Cheques column is exposed as the `demand_draft_*` fields.
 
 ```
 
