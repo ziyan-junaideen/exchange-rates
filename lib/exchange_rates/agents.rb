@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-module Exchange
+module ExchangeRates
   # Maintains the list of scraper agents available to the CLI and orchestrator.
   module Agents
     @registry = []

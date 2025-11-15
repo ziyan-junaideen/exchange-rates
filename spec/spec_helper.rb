@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 require "bundler/setup"
-require "exchange"
+require "exchange_rates"
 
 # VCR and WebMock configuration
 require "vcr"

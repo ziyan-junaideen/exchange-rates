@@ -7,15 +7,15 @@ require "rom"
 require "rom/sql"
 require "sequel"
 
-require "exchange/relations/daily_rate"
+require "exchange_rates/relations/daily_rate"
 
-module Exchange
+module ExchangeRates
   # Provides access to the application's ROM container and database location.
   module Persistence
     extend self
 
-    DEFAULT_HOME = File.expand_path("~/.exchange").freeze
-    DB_FILENAME = "exchange.sqlite3"
+    DEFAULT_HOME = File.expand_path("~/.exchange_rates").freeze
+    DB_FILENAME = "exchange_rates.sqlite3"
 
     # Returns the singleton ROM container used by the application.
     #
@@ -37,7 +37,8 @@ module Exchange
     #
     # @return [String]
     def home_dir
-      File.expand_path(ENV.fetch("EXCHANGE_HOME", DEFAULT_HOME))
+      custom = ENV["EXCHANGE_RATES_HOME"] || ENV.fetch("EXCHANGE_HOME", nil)
+      File.expand_path(custom || DEFAULT_HOME)
     end
 
     # Full path to the SQLite database file.

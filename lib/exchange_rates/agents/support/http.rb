@@ -3,7 +3,7 @@
 require "net/http"
 require "uri"
 
-module Exchange
+module ExchangeRates
   module Agents
     module Support
       # Shared HTTP helpers for scraper agents.

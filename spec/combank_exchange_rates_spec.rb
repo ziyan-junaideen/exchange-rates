@@ -2,7 +2,7 @@
 
 require "spec_helper"
 
-RSpec.describe Exchange::Agents::ComBankExchangeRates do
+RSpec.describe ExchangeRates::Agents::ComBankExchangeRates do
   it "fetches rates as a hash", :vcr do
     rates = described_class.fetch
 

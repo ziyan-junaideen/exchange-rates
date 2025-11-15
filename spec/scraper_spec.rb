@@ -3,7 +3,7 @@
 require "spec_helper"
 
 # rubocop:disable Metrics/BlockLength
-RSpec.describe Exchange::Scraper do
+RSpec.describe ExchangeRates::Scraper do
   let(:dataset) { double("Dataset") }
   let(:gateway) { double("Gateway") }
   let(:container) { double("Container", gateways: { default: gateway }) }

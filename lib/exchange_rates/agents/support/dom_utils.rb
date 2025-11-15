@@ -2,7 +2,7 @@
 
 require "ox"
 
-module Exchange
+module ExchangeRates
   module Agents
     module Support
       # Utility helpers for navigating Ox DOM trees.

@@ -3,9 +3,9 @@
 require "terminal-table"
 require "thor"
 
-require "exchange"
+require "exchange_rates"
 
-module Exchange
+module ExchangeRates
   # CLI interface powered by Thor.
   class CLI < Thor
     desc "scrape", "Scrape exchange rates with the registered agents"
@@ -49,7 +49,7 @@ module Exchange
       end
 
       def scraper
-        @scraper ||= Exchange::Scraper.new
+        @scraper ||= ExchangeRates::Scraper.new
       end
 
       def output

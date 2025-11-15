@@ -3,12 +3,12 @@
 require "bigdecimal"
 require "json"
 
-module Exchange
+module ExchangeRates
   # Coordinates running multiple scraper agents and persisting results.
   class Scraper
     Result = Struct.new(:agent, :bank_name, :bank_code, :rates, :error, keyword_init: true)
 
-    def initialize(agents: Exchange::Agents.available, persistence: Exchange::Persistence)
+    def initialize(agents: ExchangeRates::Agents.available, persistence: ExchangeRates::Persistence)
       @agents = agents
       @persistence = persistence
     end

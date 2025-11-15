@@ -3,10 +3,10 @@
 require "json"
 require "ox"
 
-require "exchange/agents/support/dom_utils"
-require "exchange/agents/support/http"
+require "exchange_rates/agents/support/dom_utils"
+require "exchange_rates/agents/support/http"
 
-module Exchange
+module ExchangeRates
   module Agents
     # Provides programmatic access to exchange rates published by NDB Bank.
     #
@@ -137,4 +137,4 @@ module Exchange
   end
 end
 
-Exchange::Agents.register(Exchange::Agents::NDBExchangeRates)
+ExchangeRates::Agents.register(ExchangeRates::Agents::NDBExchangeRates)

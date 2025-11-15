@@ -3,10 +3,10 @@
 require "date"
 require "ox"
 
-require "exchange/agents/support/dom_utils"
-require "exchange/agents/support/http"
+require "exchange_rates/agents/support/dom_utils"
+require "exchange_rates/agents/support/http"
 
-module Exchange
+module ExchangeRates
   module Agents
     # Scrapes exchange rates published by Commercial Bank of Ceylon (ComBank).
     # Documentation updated: 2025-11-15.
@@ -194,4 +194,4 @@ module Exchange
   end
 end
 
-Exchange::Agents.register(Exchange::Agents::ComBankExchangeRates)
+ExchangeRates::Agents.register(ExchangeRates::Agents::ComBankExchangeRates)

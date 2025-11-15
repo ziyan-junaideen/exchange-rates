@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-require "exchange/agents/ndb_exchange_rates"
+require "exchange_rates/agents/ndb_exchange_rates"
 
 # Backwards-compatible wrapper with optional Ferrum support.
-class NDBExchangeRates < Exchange::Agents::NDBExchangeRates
+class NDBExchangeRates < ExchangeRates::Agents::NDBExchangeRates
   class << self
     def fetch(verbose: false, client: :http)
       case client
@@ -11,7 +11,7 @@ class NDBExchangeRates < Exchange::Agents::NDBExchangeRates
         super(verbose:)
       when :ferrum
         html = fetch_with_ferrum(verbose:)
-        Exchange::Agents::NDBExchangeRates::RateTableParser.parse(html)
+        ExchangeRates::Agents::NDBExchangeRates::RateTableParser.parse(html)
       else
         raise ArgumentError, "Unsupported client: #{client}"
       end

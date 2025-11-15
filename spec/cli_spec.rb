@@ -1,13 +1,13 @@
 # frozen_string_literal: true
 
 require "spec_helper"
-require "exchange/cli"
+require "exchange_rates/cli"
 
 # rubocop:disable Metrics/BlockLength
-RSpec.describe Exchange::CLI do
-  let(:scraper) { instance_double(Exchange::Scraper) }
+RSpec.describe ExchangeRates::CLI do
+  let(:scraper) { instance_double(ExchangeRates::Scraper) }
   let(:result) do
-    Exchange::Scraper::Result.new(
+    ExchangeRates::Scraper::Result.new(
       agent: SuccessfulTestAgent,
       bank_name: "Test Bank",
       bank_code: "TST",
@@ -19,7 +19,7 @@ RSpec.describe Exchange::CLI do
   end
 
   before do
-    allow(Exchange::Scraper).to receive(:new).and_return(scraper)
+    allow(ExchangeRates::Scraper).to receive(:new).and_return(scraper)
     allow(scraper).to receive(:run).and_return([result])
   end
 
@@ -30,9 +30,9 @@ RSpec.describe Exchange::CLI do
     end
 
     it "enables progress rendering when the flag is passed" do
-      renderer = instance_double(Exchange::CLI::ProgressRenderer, announce_banner: nil, finish: nil)
+  renderer = instance_double(ExchangeRates::CLI::ProgressRenderer, announce_banner: nil, finish: nil)
       allow(renderer).to receive(:call)
-      allow(Exchange::CLI::ProgressRenderer).to receive(:new).and_return(renderer)
+  allow(ExchangeRates::CLI::ProgressRenderer).to receive(:new).and_return(renderer)
 
       described_class.start(%w[scrape --progress])
 

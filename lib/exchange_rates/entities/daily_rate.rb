@@ -2,7 +2,7 @@
 
 require "rom/struct"
 
-module Exchange
+module ExchangeRates
   module Entities
     # Structured representation of a single exchange rate row.
     #

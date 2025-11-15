@@ -4,9 +4,9 @@ require "rom"
 require "rom/sql"
 require "sequel"
 
-require "exchange/entities/daily_rate"
+require "exchange_rates/entities/daily_rate"
 
-module Exchange
+module ExchangeRates
   module Relations
     # ROM type helpers shared across relations.
     module Types
@@ -33,7 +33,7 @@ module Exchange
         primary_key :id
       end
 
-      struct_namespace Exchange::Entities
+      struct_namespace ExchangeRates::Entities
       auto_struct true
 
       dataset do

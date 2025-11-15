@@ -2,10 +2,10 @@
 
 require "ox"
 
-require "exchange/agents/support/dom_utils"
-require "exchange/agents/support/http"
+require "exchange_rates/agents/support/dom_utils"
+require "exchange_rates/agents/support/http"
 
-module Exchange
+module ExchangeRates
   module Agents
     # Scrapes exchange rates published by the Bank of Ceylon.
     #
@@ -137,4 +137,4 @@ module Exchange
   end
 end
 
-Exchange::Agents.register(Exchange::Agents::BOCExchangeRates)
+ExchangeRates::Agents.register(ExchangeRates::Agents::BOCExchangeRates)
