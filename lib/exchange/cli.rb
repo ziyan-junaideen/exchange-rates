@@ -3,7 +3,7 @@
 require "terminal-table"
 require "thor"
 
-require "exchange/scraper"
+require "exchange"
 
 module Exchange
   # CLI interface powered by Thor.
